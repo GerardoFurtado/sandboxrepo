@@ -15,5 +15,3 @@ function timesTwenty(x: number): number {
 }
 
 console.log(timesTwenty(5));
-
-console.log("this is the test branch");
