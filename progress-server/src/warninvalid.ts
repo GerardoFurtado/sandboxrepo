@@ -2,10 +2,9 @@ function warnInvalidSchema(
 	file: string,
 	row: Record<string, unknown>,
 	error: string,
-): never {
+): void {
 	console.error(`Invalid ${file} data:`, error);
 	console.error("Invalid row:", row);
-	throw new Error(`Invalid ${file} data`);
 }
 
 function warnProjectNotFound(

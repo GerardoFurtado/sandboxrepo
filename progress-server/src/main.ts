@@ -31,7 +31,6 @@ import type {
 	TotalBeneficiariesByBeneficiaryTypeObject,
 } from "./schemas.ts";
 import { saveFile } from "./savedata.ts";
-import { loadEnvFile } from "node:process";
 
 export type CompleteData = {
 	data: Data;
@@ -78,10 +77,7 @@ type ReceiveDataArgs = [
 	TotalBeneficiariesObject[],
 ];
 
-loadEnvFile();
-
-const apiKey = process.env.API_KEY;
-if (!apiKey) throw new Error("API_KEY is not set");
+const fileName = "progress-server.json";
 
 const fetchPromises = [
 	fetchData<ProjectSummaryObject[]>("projectSummary", apiList.projectSummary),
@@ -274,6 +270,6 @@ function receiveData([
 			totalBeneficiariesData,
 			totalBeneficiariesWithAllocTypeData,
 		},
-		"progress-server.json",
+		fileName,
 	);
 }

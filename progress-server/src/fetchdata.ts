@@ -1,6 +1,7 @@
 import type { ApiConfig } from "./apislist.ts";
 import type { ApiNames } from "./apislist.ts";
 import { csvParse, autoType } from "d3-dsv";
+import { config } from "./config.ts";
 
 export class ApiFetchError extends Error {
 	constructor(
@@ -20,7 +21,11 @@ export async function fetchData<T>(
 ): Promise<T> {
 	const { url, extension } = api;
 	try {
-		const response = await fetch(url);
+		const response = await fetch(url, {
+			headers: {
+				Authorization: `Bearer ${config.apiKey}`,
+			},
+		});
 		if (!response.ok) {
 			throw new ApiFetchError(
 				apiName,

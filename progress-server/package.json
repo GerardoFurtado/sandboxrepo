@@ -3,10 +3,10 @@
 	"type": "module",
 	"packageManager": "yarn@4.9.2",
 	"scripts": {
-		"start": "tsx src/main.ts",
+		"start": "node --env-file-if-exists=.env --import tsx src/main.ts",
 		"build": "tsc && node build.js",
-		"dev": "nodemon --watch src --exec tsx src/main.ts",
-		"benchmark": "node dist/main.js",
+		"dev": "node --watch --env-file-if-exists=.env --import tsx src/main.ts",
+		"benchmark": "node --env-file-if-exists=.env dist/main.js",
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {

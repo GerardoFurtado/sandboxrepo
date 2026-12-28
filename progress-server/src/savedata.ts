@@ -2,8 +2,12 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { CompleteData } from "./main.ts";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 
 const DIRECTORY_PATH = path.resolve(import.meta.dirname, "..", "data");
+
+const gzipAsync = promisify(gzip);
 
 function replacer(
 	this: Record<string, unknown>,
@@ -19,19 +23,20 @@ function replacer(
 
 export async function saveFile(
 	data: CompleteData,
-	filename: string,
+	fileName: string,
 ): Promise<void> {
-	if (path.basename(filename) !== filename || !filename.endsWith(".json")) {
-		throw new Error(`Invalid filename: ${filename}`);
+	if (path.basename(fileName) !== fileName || !fileName.endsWith(".json")) {
+		throw new Error(`Invalid filename: ${fileName}`);
 	}
 
-	const filePath = path.join(DIRECTORY_PATH, filename);
+	const filePath = path.join(DIRECTORY_PATH, `${fileName}.gz`);
 	const tempPath = `${filePath}.${randomUUID()}.tmp`;
 
 	await mkdir(DIRECTORY_PATH, { recursive: true });
 
 	try {
-		await writeFile(tempPath, JSON.stringify(data, replacer), "utf-8");
+		const compressed = await gzipAsync(JSON.stringify(data, replacer));
+		await writeFile(tempPath, compressed);
 		await rename(tempPath, filePath);
 	} finally {
 		await rm(tempPath, { force: true });
