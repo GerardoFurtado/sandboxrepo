@@ -30,8 +30,10 @@ import type {
 	TotalBeneficiariesBySectorObject,
 	TotalBeneficiariesByBeneficiaryTypeObject,
 } from "./schemas.ts";
+import { saveFile } from "./savedata.ts";
+import { loadEnvFile } from "node:process";
 
-type DataReturn = {
+export type CompleteData = {
 	data: Data;
 	dataIndicators: GlobalIndicatorsObject[];
 	lists: List;
@@ -75,6 +77,8 @@ type ReceiveDataArgs = [
 	TotalBeneficiariesByBeneficiaryTypeObject[],
 	TotalBeneficiariesObject[],
 ];
+
+loadEnvFile();
 
 const apiKey = process.env.API_KEY;
 if (!apiKey) throw new Error("API_KEY is not set");
@@ -234,6 +238,7 @@ function receiveData([
 		totalBeneficiariesBySectorWithAllocTypeData,
 		totalBeneficiariesByBeneficiaryTypeWithAllocTypeData,
 		totalBeneficiariesByDisabilityWithAllocTypeData,
+		inDataLists,
 	} = processRawData({
 		projectSummary,
 		sectorsData,
@@ -251,4 +256,24 @@ function receiveData([
 		totalBeneficiariesByBeneficiaryTypeWithAllocType,
 		totalBeneficiariesByDisabilityWithAllocType,
 	});
+
+	saveFile(
+		{
+			data,
+			dataIndicators: globalIndicatorsData,
+			inDataLists,
+			lists,
+			totalBeneficiariesByBeneficiaryTypeData,
+			totalBeneficiariesByBeneficiaryTypeWithAllocTypeData,
+			totalBeneficiariesByDisabilityData,
+			totalBeneficiariesByDisabilityWithAllocTypeData,
+			totalBeneficiariesByPartnerData,
+			totalBeneficiariesByPartnerWithAllocTypeData,
+			totalBeneficiariesBySectorData,
+			totalBeneficiariesBySectorWithAllocTypeData,
+			totalBeneficiariesData,
+			totalBeneficiariesWithAllocTypeData,
+		},
+		"progress-server.json",
+	);
 }
